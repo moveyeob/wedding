@@ -243,6 +243,11 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
 /* 기한 안내: 박스 없이 위 안내 문구와 같은 글꼴 */
 #rsvp-sec .due{display:block;margin:4px 0 18px;padding:0;border:0;border-radius:0;font-size:14px;color:var(--sub);letter-spacing:normal}
 #rsvp-sec .due b{font-weight:inherit;color:var(--ink)}
+
+/* 회신 완료 문구 */
+#done{word-break:keep-all;line-height:1.75}
+#done #donemid{font-size:13.5px;margin:8px 0 2px}
+#done span[style*="--sub"]{font-size:13px}
 </style>
 <script>document.documentElement.className+=" intro-wait intro-lock"</script>
 </head>
@@ -366,7 +371,7 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
 <button type="submit" class="submit" id="submit">참석 여부 전달하기</button>
 <p class="formmsg" id="formmsg" role="status" aria-live="polite"></p>
 </form>
-<div class="done hidden" id="done"><b>전달되었습니다. 감사합니다!</b><br><span style="color:var(--sub)">수정이 필요하시면 다시 보내 주세요.</span><br><button type="button" class="btn" id="again" style="margin:16px auto 0;padding:0 16px">다시 작성하기</button></div>
+<div class="done hidden" id="done"><b>소중한 회신 감사드립니다.</b><br><span id="donemid" style="display:inline-block;margin-top:8px">귀한 걸음 하실 수 있도록<br>정성껏 준비하겠습니다.</span><br><span style="color:var(--sub)">변경 사항이 있으시면 다시 작성해주세요.</span><br><button type="button" class="btn" id="again" style="margin:16px auto 0;padding:0 16px">다시 작성하기</button></div>
 </section>
 
 <section class="fade">
@@ -458,7 +463,7 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
     var data={side:side,attend:attend,name:name,count:attend==='참석'?cnt.value:'0',meal:attend==='참석'?(val('meal')||'미정'):'-',message:f.elements['message'].value.trim()};
     sub.disabled=true;msg.textContent='전달하는 중…';
     fetch(RSVP_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)})
-      .then(function(){try{localStorage.setItem('rsvp_done','1')}catch(_){}if(window.__fabHide)window.__fabHide();f.reset();cnt.value=1;syncAttend();msg.textContent='';f.classList.add('hidden');document.getElementById('done').classList.remove('hidden')})
+      .then(function(){try{localStorage.setItem('rsvp_done','1')}catch(_){}if(window.__fabHide)window.__fabHide();document.getElementById('donemid').innerHTML=data.attend==='불참'?'마음으로 함께해 주셔서 감사합니다.':'귀한 걸음 하실 수 있도록<br>정성껏 준비하겠습니다.';f.reset();cnt.value=1;syncAttend();msg.textContent='';f.classList.add('hidden');document.getElementById('done').classList.remove('hidden')})
       .catch(function(){msg.textContent='전달하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.'})
       .then(function(){sub.disabled=false});
   });
