@@ -248,6 +248,21 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
 #done{word-break:keep-all;line-height:1.75}
 #done #donemid{font-size:13.5px;margin:8px 0 2px}
 #done span[style*="--sub"]{font-size:13px}
+
+/* 하객 사진 업로드 (Wedding Day Album) */
+.album-title{margin:0 0 14px;font-family:'Noto Serif KR',serif;font-size:19px;font-weight:500;color:var(--ink);letter-spacing:-.01em}
+.album .greet{word-break:keep-all}
+.album-box{margin:22px auto 0;max-width:340px;padding:22px 18px;border-radius:4px;background:rgba(20,12,8,.22);box-shadow:inset 0 1px 0 rgba(216,195,165,.10),inset 0 0 40px rgba(0,0,0,.12)}
+#alb-wait{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:13.5px;color:var(--sub)}
+#alb-wait.hidden,#alb-open.hidden,#alb-closed.hidden,.alb-bar.hidden{display:none}
+.dd{display:inline-block;padding:4px 14px;border:1px solid rgba(216,195,165,.55);border-radius:999px;font-family:'Cormorant Garamond',serif;font-weight:600;font-size:16px;letter-spacing:.08em;color:var(--ink)}
+#alb-name{width:100%;min-height:44px;margin-bottom:10px;border:1px solid rgba(241,231,215,.28);border-radius:6px;background:rgba(255,255,255,.06);padding:10px 12px;font:inherit;font-size:16px;color:var(--ink);text-align:center}
+#alb-name::placeholder{color:var(--sub)}
+.album #alb-btn{width:100%}
+.alb-msg{margin:10px 0 0;font-size:12.5px;color:var(--sub);word-break:keep-all}
+.alb-bar{height:3px;margin-top:10px;border-radius:2px;background:rgba(241,231,215,.15);overflow:hidden}
+.alb-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s ease}
+#alb-closed{font-size:13.5px;color:var(--sub);line-height:1.8}
 </style>
 <script>document.documentElement.className+=" intro-wait intro-lock"</script>
 </head>
@@ -311,6 +326,23 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
 </div>
 </div>
 <p class="note">사진을 누르면 크게 볼 수 있어요</p>
+</section>
+
+<section class="fade album" id="album-sec">
+<p class="eyebrow">WEDDING DAY ALBUM</p>
+<h3 class="album-title">가장 행복한 순간을 담아주세요</h3>
+<p class="greet" style="font-size:14px;color:var(--sub)">예식 당일, 여러분의 시선에 담긴 저희의 모습을<br>사진으로 나눠주세요.<br>보내주신 한 장 한 장이 저희에게<br>평생 간직할 선물이 됩니다.</p>
+<div class="album-box">
+  <div id="alb-wait"><span class="dd" id="alb-dd">D-60</span><span>예식 당일부터 사진을 올릴 수 있어요</span></div>
+  <div id="alb-open" class="hidden">
+    <input type="text" id="alb-name" maxlength="20" placeholder="성함 (선택)" autocomplete="name" aria-label="성함 (선택)">
+    <input type="file" id="alb-file" accept="image/*" multiple hidden>
+    <button type="button" class="submit" id="alb-btn">사진 올리기</button>
+    <p class="alb-msg" id="alb-msg" role="status" aria-live="polite">한 번에 최대 20장까지 올릴 수 있어요</p>
+    <div class="alb-bar hidden" id="alb-bar"><i id="alb-fill"></i></div>
+  </div>
+  <div id="alb-closed" class="hidden"><span>사진 업로드가 마감되었습니다.<br>소중한 순간을 나눠주셔서 감사합니다.</span></div>
+</div>
 </section>
 
 <section class="fade">
@@ -520,6 +552,53 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
     var intro=document.getElementById('intro');if(intro)intro.click();
     setTimeout(function(){sec.classList.add('in');sec.scrollIntoView({block:'start'});sec.classList.add('flash')},1000);
   }
+})();
+</script>
+<script>
+(function(){
+  // ▼ 사진 업로드용 Apps Script 주소 (배포 후 여기에 붙여넣기)
+  var PHOTO_URL='https://script.google.com/macros/s/AKfycbyPpFUS0juyaD4p0x5N1Oi5SdzZ3HuPgd0s2OsagGOL7GiMsP6SKzm9Z5FzBpU-P2qpqw/exec';
+  var OPEN=Date.UTC(2027,1,13,15,0,0);   // 2027-02-14 00:00 (한국 시간)
+  var CLOSE=Date.UTC(2027,2,14,15,0,0);  // 2027-03-15 00:00 (한국 시간) 마감
+  var now=Date.now(), test=/[?&]album=test/.test(location.search);
+  var $=function(id){return document.getElementById(id)};
+  var wait=$('alb-wait'),open=$('alb-open'),closed=$('alb-closed');
+  if(test||(now>=OPEN&&now<CLOSE)){wait.classList.add('hidden');open.classList.remove('hidden')}
+  else if(now>=CLOSE){wait.classList.add('hidden');closed.classList.remove('hidden')}
+  else{$('alb-dd').textContent='D-'+Math.ceil((OPEN-now)/86400000)}
+  var btn=$('alb-btn'),file=$('alb-file'),msg=$('alb-msg'),bar=$('alb-bar'),fill=$('alb-fill'),busy=false;
+  btn.addEventListener('click',function(){if(!busy)file.click()});
+  // 원본 그대로 보내기 (아주 큰 파일만 긴 쪽 4,000px·화질 95%로 줄임)
+  function readB64(f){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1])};r.onerror=rej;r.readAsDataURL(f)})}
+  function shrink(f){return new Promise(function(res,rej){
+    var url=URL.createObjectURL(f),img=new Image();
+    img.onload=function(){var M=4000,w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,M/Math.max(w,h));
+      var c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg',0.95).split(',')[1])};
+    img.onerror=function(){URL.revokeObjectURL(url);rej()};img.src=url})}
+  function extOf(f){var m=/\.([a-z0-9]{2,5})$/i.exec(f.name||'');if(m)return m[1].toLowerCase();var t=(f.type||'').split('/')[1]||'jpg';return t==='jpeg'?'jpg':t}
+  async function pack(f){
+    if(f.size<=25*1024*1024){return {data:await readB64(f),mime:f.type||'image/jpeg',ext:extOf(f)}}
+    return {data:await shrink(f),mime:'image/jpeg',ext:'jpg'}
+  }
+  file.addEventListener('change',async function(){
+    var fs=[].slice.call(file.files).filter(function(f){return /^image\//.test(f.type)||/\.(heic|heif|jpe?g|png)$/i.test(f.name)}).slice(0,20);
+    file.value='';if(!fs.length)return;
+    if(PHOTO_URL.indexOf('PASTE_')===0){msg.textContent='아직 업로드 준비 중이에요. 잠시 후 다시 시도해 주세요.';return}
+    busy=true;btn.disabled=true;bar.classList.remove('hidden');fill.style.width='0';
+    var name=($('alb-name').value||'').trim()||'하객',ok=0;
+    for(var i=0;i<fs.length;i++){
+      msg.textContent='사진을 보내는 중이에요 ('+(i+1)+'/'+fs.length+')';
+      try{var p=await pack(fs[i]);
+        await fetch(PHOTO_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name:name,idx:i+1,data:p.data,mime:p.mime,ext:p.ext})});ok++}
+      catch(e){}
+      fill.style.width=Math.round((i+1)/fs.length*100)+'%';
+    }
+    busy=false;btn.disabled=false;
+    msg.textContent=ok?('사진 '+ok+'장이 전달되었습니다. 소중한 순간을 나눠주셔서 감사합니다.'):'전송에 실패했어요. 잠시 후 다시 시도해 주세요.';
+    btn.textContent='사진 더 올리기';
+  });
 })();
 </script>
 </body>
