@@ -263,6 +263,9 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
 .alb-bar{height:3px;margin-top:10px;border-radius:2px;background:rgba(241,231,215,.15);overflow:hidden}
 .alb-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s ease}
 #alb-closed{font-size:13.5px;color:var(--sub);line-height:1.8}
+
+/* 계좌번호 */
+.acc .num{display:block;font-size:14.5px;letter-spacing:.02em;color:var(--ink);font-variant-numeric:tabular-nums}
 </style>
 <script>document.documentElement.className+=" intro-wait intro-lock"</script>
 </head>
@@ -368,15 +371,14 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
 <p class="greet" style="font-size:14px;color:var(--sub);margin-bottom:28px">참석이 어려우신 분들을 위해<br>계좌번호를 함께 안내드립니다.</p>
 <details class="acc">
 <summary>신랑측 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-<div class="row"><div><small>신랑 이동엽</small><span class="todo">[은행] [계좌번호]</span></div><button type="button" class="btn" data-copy="[은행] [계좌번호]">복사</button></div>
-<div class="row"><div><small>아버지 이상수</small><span class="todo">[은행] [계좌번호]</span></div><button type="button" class="btn" data-copy="[은행] [계좌번호]">복사</button></div>
-<div class="row"><div><small>어머니 김순영</small><span class="todo">[은행] [계좌번호]</span></div><button type="button" class="btn" data-copy="[은행] [계좌번호]">복사</button></div>
+<div class="row"><div><small>신랑 이동엽</small><span class="num">하나은행 188-910319-54607</span></div><button type="button" class="btn" data-copy="하나은행 18891031954607" aria-label="신랑 이동엽 계좌번호 복사">복사</button></div>
+<div class="row"><div><small>아버지 이상수</small><span class="num">신한은행 110-206-550570</span></div><button type="button" class="btn" data-copy="신한은행 110206550570" aria-label="아버지 이상수 계좌번호 복사">복사</button></div>
+<div class="row"><div><small>어머니 김순영</small><span class="num">신한은행 110-032-483381</span></div><button type="button" class="btn" data-copy="신한은행 110032483381" aria-label="어머니 김순영 계좌번호 복사">복사</button></div>
 </details>
 <details class="acc">
 <summary>신부측 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-<div class="row"><div><small>신부 박승현</small><span class="todo">[은행] [계좌번호]</span></div><button type="button" class="btn" data-copy="[은행] [계좌번호]">복사</button></div>
-<div class="row"><div><small>아버지 박철우</small><span class="todo">[은행] [계좌번호]</span></div><button type="button" class="btn" data-copy="[은행] [계좌번호]">복사</button></div>
-<div class="row"><div><small>어머니 이소희</small><span class="todo">[은행] [계좌번호]</span></div><button type="button" class="btn" data-copy="[은행] [계좌번호]">복사</button></div>
+<div class="row"><div><small>신부 박승현</small><span class="num">신한은행 110-654-060301</span></div><button type="button" class="btn" data-copy="신한은행 110654060301" aria-label="신부 박승현 계좌번호 복사">복사</button></div>
+<div class="row"><div><small>아버지 박철우</small><span class="num">신한은행 110-137-080867</span></div><button type="button" class="btn" data-copy="신한은행 110137080867" aria-label="아버지 박철우 계좌번호 복사">복사</button></div>
 </details>
 </section>
 
