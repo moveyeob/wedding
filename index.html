@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>이동엽 ♥ 박승현 결혼합니다</title>
 <meta name="description" content="2027년 2월 14일 일요일 오후 1시 30분 · 라브르에드니아">
@@ -275,6 +276,9 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
 .acc .row{border-top-color:rgba(241,231,215,.14)}
 .acc .row small{color:rgba(241,231,215,.72)}
 .acc .num{font-size:15px;color:#F6EEE2;font-weight:500}
+
+/* 사파리가 계좌번호를 전화번호 링크로 바꾸는 것 방지 */
+.acc .num a,a[href^="tel"],a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important;font:inherit!important;pointer-events:none}
 </style>
 <script>document.documentElement.className+=" intro-wait intro-lock"</script>
 </head>
